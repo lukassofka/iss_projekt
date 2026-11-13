@@ -1,0 +1,56 @@
+Projekt
+Audio analytik
+Právě jste se dostal na pozici audio analytika. Vaším úkolem je analyzovat audio signály a hledat v nich ukryté informace.
+
+Vaši kolegové z terénu Vám dodali podezřelý signál, který získali odposlechem v terénu a ve kterém je pravděpodobně ukryta zpráva.
+
+Výzvědný tým dále zjistil, že zpráva by měla být zakódována pomocí fázového klíčování s pomocí dvou nosných frekvencí. Zpráva začíná synchronizačním signálem v délce 600 ms. Dále následují 10 ms intervaly, ve kterých jsou jednotlivé znaky. Fáze obou frekvencí mají šest poloh, které jsou rovnoměrně rozloženy. Počáteční poloha fázového klíčování jsou fáze 0, 0. Dále bylo zjištěno, že kódované jsou písmena (ascii znaky bez diakritiky) a interpunkce (tečka, čárka, apod.) Zpráva končí symbolem s nejvyšší hodnotou.
+
+Vaše připojení k orákulu v Delfám a virtuální oběť Apolónovi dále přinesla věštbu, podle které jsou nosné frekvence násobkem množství drachen na které se dělí jedna mina. Dále bylo vyvěštěno, že synchronizační signál je rozdělen na tři stejné části, přičemž v každé části je pouze jedna nosná frekvence. Věštba také upozorňuje na rozdílnou povahu vnitřních funkcí synchronizačního úseku a zbytku zprávy.
+
+Vaším úkolem je získat zprávu z předaného signálu.
+
+Užijte si dekódování :-)
+
+Pokyny k vypracování
+
+Váš osobní audio soubor naleznete na  zde. Pro přístup použijte svoje VUT iniciály (VUT login a heslo) Odkazovaný adresář obsahuje audio soubory, kde každý má soubor se jménem které odpovídá FIT loginu zapsanému v IS. Snad se tedy dostane na všechny.
+
+Projekt je možno řešit v Python notebooku, Matlab-u, Octave, Julii, jazyce C, Java nebo v libovolném jiném programovacím či skriptovacím jazyce. Program nesmí volat externí cloudové služby. Použití AI modelů pro "pomoc" s projektem nezakazujeme, ale
+
+pokuste se o vlastní řešení. Použijte AI jako řádce, ne jako generátor kódu,
+
+Pokud použijete AI generovaný kód,  musíte mu rozumnět a vědět, co dělá a proč
+
+Projekt se nezaměřuje na krásu programování, všechny konstanty, jména souborů, atd. je možné zadat "natvrdo", není nutné ošetřovat chybové stavy. Není nutné mít vše úhledně zabalené do funkcí, ale pomůže to. Podmínkou je, aby Váš program byl spustitelný na Google Colab nebo na standardní fakultní distribuci Windows nebo Linux.
+
+
+Odevzdání
+Termín odevzdání je první pondělí  23.11.2026, 23:59 Projekt se odevzdává prostřednictvím informačního systému. Odevzdání bude sestávat ze tří souborů:
+
+Protokol ve kterém popíšete, jak jste problém řešili a k jakým výsledkům jste se dopracovali. Protokol by měl čitatele provést Vaším řešením a měl by z něj pochopit co a proč děláte, k čemu je to dobré a co s nějakým dílčím výsledkem budete dále dělat. Protokol bude obsahovat
+
+Na začátku Vaše jméno a login...
+
+Odůvodnění zvoleného řešení a jednotlivých kroků, postup řešení
+
+Popis implementace, případných problémů a jejich řešení
+
+K jakým výsledkům jste se dopracovali
+
+Součástí protokolu budou doprovodné obrázky nebo grafy. Pokud použijete obrázky a grafy, které neprodukuje váš program, ale jsou převzaté (např. ilustrativní obrázek, schéma) citujte v souladu s citační etikou.
+
+Protokol tvořte jako samostatný textový soubor. Je možné vytvořit jej i v Python Notebooku, ale tvořte jej pomocí textovými polí, nestačí jen komentáře v kódu. Naopak, nepodstatný kód a výstupy programu je vhodné skrýt. Protokol bude ve formátu PDF. Upozorňujeme, že pokud bude protokol obsahovat jen kód a výstupy Vašeho kódu, ale žádný popis řešení, komentáře a hodnocení, bude hodnocen nulou nebo málo body.
+
+Pokud budete psát česky nebo slovensky, nazvěte prosím soubor s protokolem login.pdf, kde 'login' je Váš login. Pokud anglicky, pak login_e.pdf. Za psaní anglicky nejsou žádné zvláštní body (ani plus ani minus), ale _e nám ulehčí rozdělování Vašich řešení opravovačům.
+
+Program, kterým jste v rámci řešení projektu vytvořili. Program bude přehledný a rozumně komentovaný. Program bude vypisovat hodnoty a produkovat obrázky uvedené v protokolu.
+
+Pokud je program Python notebook na Google Colab, odevzdáte místo programu jen textový soubor s jedinou řádkou - URL Vašeho Python Notebooku. Ten musí být pro opravovače čitelný a spustitelný.
+
+Pokud program bude rozdělen do více souborů, nebo pro jeho spuštění poskytnete návod v souboru README.txt, pak všechny části zabalte do jednoho zip souboru.
+
+Výsledek - textový soubor zprava.txt s dekódovanou zprávou. Text zprávy pište velkými písmeny.
+
+Dotazy
+Dotazy budou řešeny prostřednictvím diskuzního fóra zřízeného za tímto účelem na kartě předmětu. Bude nastaveno automatické odebírání, takže příspěvky přidané do fóra by měli vidět všichni.
