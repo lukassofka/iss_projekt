@@ -1,0 +1,205 @@
+% ============================================================================
+%  Protokol k projektu ISS 2026/2027 – Audio analytik
+%  Překlad (2× kvůli odkazům):   cd doc && xelatex xsofkal00.tex && xelatex xsofkal00.tex
+%  Obrázky se berou ze složky ../img/ (vytváří je main.jl).
+%
+%  Kostra: nadpisy, obrázky a červené TODO s otázkami, na které má text odpovědět.
+%  Každé TODO nahraď vlastním textem a před odevzdáním zkontroluj, že v PDF
+%  nezůstalo nic červeného.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../img/}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, frame=single, breaklines=true}
+
+\title{ISS projekt 2026/2027 – Audio analytik}
+\author{Lukáš Sofka (xsofkal00)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Úvod}
+Audio soubor \texttt{xsofkal00.wav}, který jsem dostal, měl vzorkovací frekvenci $f_s = 16$\,kHz a délku 10\,s. Dále jsem spočítal,
+že jeden symbol (10\,ms) má 160 vzorků a synchronizace (600\,ms) 9\,600 vzorků, přičemž každá ze tří částí synchronizace obsahuje 3\,200 vzorků.
+Přiložené „indicie“ jsem vyřešil vyhledáním na internetu, kde jsem našel převod min na drachmy~\cite{mina}. Jedna mina je 100 drachem,
+z čehož plyne, že nosné frekvence jsou násobky 100\,Hz.
+
+\section{Teorie}
+Pro správné dekódování zprávy musíme vědět, co je fázové klíčování
+(\emph{phase-shift keying}, PSK). Jedná se o techniku zakódování dat do fázového posunu periodického signálu se stálou frekvencí a amplitudou.
+Takový signál se nazývá nosný signál (carrier) a jeho frekvence nosná frekvence (carrier frequency). Data jsou zakódována jako fázový posun nosného signálu.
+
+Nosné frekvence jsou vidět ve spektrogramu jako vodorovné čáry, neboť mají stálou frekvenci – v synchronizaci zní vždy jeden nosný signál po dobu 200\,ms, ve zprávě oba současně.
+Fázi však spektrogram nedokáže zobrazit, proto později použijeme DFT jednotlivých symbolů.
+\section{Průzkum signálu}
+
+Ve spektrogramu (obrázek~\ref{fig:spectrogram}) si lze všimnout, že se v čase přibližně 4,4\,s až 5,5\,s nachází výrazná část.
+V této oblasti jsou tři distinktně viditelné vodorovné čáry hned následované menšími a chaotičtějšími čarami.
+Jedná se o hledanou zakódovanou zprávu, kde jednotlivé vodorovné čáry tvoří synchronizační signál na frekvencích přibližně 800\,Hz a 1\,100\,Hz.
+Tyto frekvence odpovídají zadání, podle kterého jsou nosné frekvence násobky 100\,Hz.
+Dále si lze povšimnout výrazných čar přes celý záznam, např. na frekvencích 150\,Hz, 1\,300\,Hz a 2\,600\,Hz.
+Některé z nich jsem při prvním zpracování chybně zaměnil za hledané nosné frekvence.
+S největší pravděpodobností jde o rušení vzniklé při pořizování záznamu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{spectrogram.png}
+  \caption{Spektrogram celého signálu (0–10\,s, 0–4\,000\,Hz). Výpočet proveden s Hannovým oknem délky 800 vzorků a posunem 250 vzorků.}
+  \label{fig:spectrogram}
+\end{figure}
+
+
+\section{Nalezení synchronizace}
+Zprvu jsem se domníval, že se celá zpráva nachází hned na začátku signálu, tedy že nejprve proběhne synchronizace v délce 600\,ms,
+po ní následuje zpráva neznámé délky a nakonec šum nebo nezajímavá data. Tento předpoklad se velmi rychle ukázal jako chybný, protože místo
+správných nosných frekvencí jsem dostal tři frekvence a nebyl jsem schopen jednu z nich nějak logicky vyřadit, neboť zadání mluví pouze
+o dvou nosných frekvencích.
+
+Řešením bylo zobrazit si spektrogram celého signálu, ze kterého jsem pochopil, že se hledaný synchronizační signál navzdory prvotní intuici
+nenachází na začátku, nýbrž až později v signálu. Poté jsem zvolil okno, ve kterém se hledaný synchronizační signál určitě nachází.
+Dalším problémem, na který jsem narazil, bylo, jak korektně najít začátek synchronizace. Počáteční nápad byl začít s korelací, ale později jsem zjistil,
+že korelace není dostatečně přesná, neboť získané fázové posuny vůbec neodpovídaly očekávaným výsledkům.
+Proto jsem zvolil metodu, při které hledám takový index, aby minimalizoval rozdíl fází od násobků $60^\circ$.
+
+\section{Ověření nosných frekvencí}
+Po nalezení počátku synchronizačního signálu jsem si vytvořil tři okna, přičemž každé z nich představovalo jeden synchronizační úsek. Provedl jsem diskrétní Fourierovu
+transformaci nad okny a následně jsem je zobrazil pomocí spojnicového grafu. V grafu si lze všimnout významných vrcholů v hodnotách 800\,Hz, 1\,100\,Hz a 800\,Hz.
+Jak bylo zmíněno, zadání vyžaduje pouze dvě nosné frekvence, proto jsem zvolil pouze frekvence 800\,Hz a 1\,100\,Hz.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{sync_spectra.png}
+  \caption{Modul DFT tří částí synchronizačního signálu. Frekvenční rozsah je zvolen 300–2\,500\,Hz.}
+  \label{fig:sync_spectra}
+\end{figure}
+
+\section{Zpřesnění začátku synchronizace}
+Pouze doplním detaily k problému, se kterým jsem se potýkal. Zprvu jsem se pokusil najít začátek synchronizace pouze pomocí korelace mezi vzorky a vytvořenými harmonickými
+signály $r_A[n] = e^{-j 2\pi f_A n / f_s}$ a $r_B[n] = e^{-j 2\pi f_B n / f_s}$ (kde $f_A = 800$\,Hz a $f_B = 1\,100$\,Hz), ale ukázalo se, že kvůli relativně vysokému šumu
+v signálu jsem nebyl schopen najít přesný začátek synchronizačního signálu. Proto jsem zvolil jinou metodu, a to tu, při které se pokouším najít ideální index, který
+minimalizuje rozdíl fází od násobků $60^\circ$. Vytvořil jsem okno, ve kterém jsem hledal novou počáteční pozici, a postupně jsem
+vyplňoval pole \texttt{errors} průměrnou vzdáleností fází obou nosných signálů od nejbližšího násobku $60^\circ$. Když jsem prošel všechna potenciální místa, zvolil jsem jako nový \texttt{sync\_start}
+to s nejmenší chybou (nejlépe sedící). Výsledný začátek synchronizace je vzorek 70\,401.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{candidates_errors.png}
+  \caption{Součet průměrných vzdáleností fází obou nosných signálů od nejbližšího násobku $60^\circ$.}
+  \label{fig:candidates_errors}
+\end{figure}
+
+\section{Symboly zprávy}
+V zadání projektu není specifikována délka zprávy, a proto jsem ji zprvu nijak zvlášť neřešil. Při zobrazování spektrogramu jsem si udělal hrubý odhad,
+že délka zprávy bude maximálně 60 symbolů. Vycházel jsem z toho, že délka jednoho symbolu je 10\,ms a ve spektrogramu si lze povšimnout, že zpráva
+má délku kolem 0,5\,s, z čehož plyne přibližně 50 symbolů. Přidal jsem proto rezervu a zvolil 60 symbolů. Následně jsem pro všech 60 symbolů spočítal amplitudy obou
+nosných signálů a nešlo si nepovšimnout velkého poklesu po 45. symbolu. Z toho jsem došel k závěru, že zpráva má 45 symbolů.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{symbol_magnitudes.png}
+  \caption{Modul obou nosných signálů, 800\,Hz a 1\,100\,Hz, v jednotlivých symbolech po synchronizaci.}
+  \label{fig:symbol_magnitudes}
+\end{figure}
+
+\section{Dekódování}
+Nyní máme tedy 45 symbolů, každý o délce 160 vzorků, a známe přesné místo začátku zprávy,
+tudíž můžeme začít s hledáním fází nosných signálů v každém symbolu.
+Pro každý symbol vypočteme DFT, vezmeme koeficienty obou nosných signálů a následně spočteme jejich argument (fázi).
+Hodnoty fází se kvůli zmíněnému šumu nerovnají přesně násobkům $60^\circ$, ale nacházejí se v relativní
+blízkosti násobků (obrázek~\ref{fig:phase_histograms}).
+Proto každou z dvojice získaných fází zaokrouhlíme na nejbližší násobek $60^\circ$ a převedeme na číslici pomocí vzorce
+\begin{equation}
+  k = \mathrm{round}\!\left(\frac{\varphi}{60^\circ}\right) \bmod 6 .
+\end{equation}
+Po zaokrouhlení se jednotlivé hodnoty nacházejí v množině $\{-3, -2, -1, 0, 1, 2, 3\}$.
+Na závěr tyto hodnoty pomocí operace $\bmod 6$ převedeme na celá čísla z množiny $\{0, 1, 2, 3, 4, 5\}$,
+neboli na zbytkové třídy modulo 6.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{phase_histograms.png}
+  \caption{Histogram fází obou nosných signálů pro 45 symbolů ze zprávy.}
+  \label{fig:phase_histograms}
+\end{figure}
+
+Nyní máme pro každý symbol dvojici prvků $(k_1, k_2)$, kterou musíme vhodným způsobem převést na písmeno.
+Hodnota symbolu je rovna $v = 6k_1 + k_2$.
+
+V zadání se výslovně specifikuje, že jednotlivé symboly jsou ASCII znaky bez diakritiky a interpunkce.
+První nápad byl, že písmeno A $= (0, 0)$, B $= (0, 1)$, \dots, Z $= (4, 1)$, ale ASCII hodnota písmena A (65) není rovna $6 \cdot 0 + 0 = 0$,
+proto musíme udělat posun o ASCII hodnotu písmena A. Nyní A $= 6 \cdot 0 + 0 + 65 = 65$.
+Interpunkci však nelze získat stejným posunem, protože v ASCII tabulce neleží hned za písmenem Z (mezera má hodnotu 32, čárka 44 a tečka 46).
+Proto je interpunkce následně ručně doplněna (viz \texttt{main.jl}).
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Znak               & $(k_1, k_2)$ & ASCII hodnota \\
+    \midrule
+    A                  & $(0, 0)$ & 65 \\
+    B                  & $(0, 1)$ & 66 \\
+    C                  & $(0, 2)$ & 67 \\
+    \dots              & \dots & \dots \\
+    Z                  & $(4, 1)$ & 90 \\
+    mezera             & $(4, 2)$  & 32 \\
+    čárka (\texttt{,}) & $(4, 3)$  & 44 \\
+    tečka (\texttt{.}) & $(4, 4)$  & 46 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Výsledek}
+Výsledná dekódovaná zpráva je „SEF MA VZDYCKY PRAVDU, I KDYZ MELE NESMYSLY.“ a skript ji nakonec
+ukládá do souboru \texttt{zprava.txt}.
+
+\newpage
+
+\section{Jazyk a knihovny}
+Pro tento projekt jsem zvolil programovací jazyk Julia, který je velmi podobný programovacím jazykům jako
+Python a MATLAB a na projekt se relativně hodí.
+Pro dekódování zprávy jsem použil i různé knihovny, které jsou v Julii dostupné.
+\begin{itemize}
+  \item \texttt{WAV} – načtení souboru \texttt{.wav},
+  \item \texttt{FFTW} – výpočet DFT pomocí FFT (Fast Fourier Transform),
+  \item \texttt{DSP} – výpočet spektrogramu s Hannovým oknem a převod výkonu na decibely,
+  \item \texttt{Statistics} – výpočet průměru při zpřesňování začátku synchronizace,
+  \item \texttt{Plots} – vykreslení grafů a jejich uložení do složky \texttt{img/}.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.275\linewidth]{julia.png}
+  \caption{Logo programovacího jazyka Julia~\cite{julialogo}.}
+\end{figure}
+
+\section{Závěr}
+Tento projekt mě naučil jednoduché základy analýzy signálu a dále jsem pochopil fázové klíčování jako jeden z možných způsobů,
+jak zakódovat zprávu do signálu. Nakonec je možné dodat, že jsem prohloubil znalost jazyka Julia a narazil jsem na řadu problémů,
+které s sebou Julia nese.
+
+\begin{thebibliography}{9}
+  \bibitem{mina} Mina (jednotka). In: \emph{Wikipedie: otevřená encyklopedie} [online].
+                 [cit. 2026-11-22]. Dostupné z: \url{https://cs.wikipedia.org/wiki/Mina_(jednotka)}
+  \bibitem{julialogo} JuliaLang. \emph{julia-logo-graphics: official versions of the Julia logo} [online]. GitHub.
+                 [cit. 2026-11-23]. Dostupné z: \url{https://github.com/JuliaLang/julia-logo-graphics}
+\end{thebibliography}
+
+\end{document}
